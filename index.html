@@ -31,15 +31,16 @@ nav a:hover,nav a[aria-current]{color:var(--fg);border-color:var(--fg)}
 .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.1) 65%)}
 .over{position:relative;padding:clamp(20px,4vw,48px);width:100%}
 .tile{position:relative;display:flex;align-items:flex-end;overflow:hidden;color:#fff}
-.hero{height:max(480px,calc(100svh - 380px));align-items:stretch}
+.hero{min-height:max(480px,calc(100svh - 380px));align-items:stretch}
 .hero .shade{background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,.05) 55%,rgba(0,0,0,.45))}
 .hero .over{display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px}
 .intro{flex:0 0 clamp(260px,38vw,560px);max-width:100%}
 .hero h1{font-size:clamp(56px,10vw,136px);font-weight:400;letter-spacing:.04em;line-height:.98;text-transform:uppercase}
 .brand-logo{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 1px 8px rgba(0,0,0,.4))}
-.contacts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.contacts{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .contacts a:hover{text-decoration:underline}
+.contact-divider{width:100%;border:0;border-top:1px solid rgba(255,255,255,.55);margin:16px 0}
 .about{font-size:clamp(17px,2vw,22px);max-width:100%;margin:14px 0 0;text-align:left}
 .pause{position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);font:13px var(--font);padding:6px 12px;cursor:pointer}
 .split{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:4px;margin-top:4px}
@@ -164,8 +165,8 @@ const band=(it,href,inner)=>`<section class="tile band" data-play>${media(it)}<d
 function home(){
   return`<section class="tile hero" id="home"><video class="media" data-reel src="media/demo-reel-temp.mp4" muted loop playsinline preload="metadata"></video><div class="shade"></div>
   <button class="pause" type="button">${still?"Play reel":"Pause reel"}</button>
-  <div class="over"><div class="top"><div class="intro"><h1><img class="brand-logo" src="media/owen-lu-logo-white.png" alt="Owen Lu"></h1><p class="about">${ME.about}</p></div>
-  <address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div>
+  <div class="over"><div class="top"><div class="intro"><h1><img class="brand-logo" src="media/owen-lu-logo-white.png" alt="Owen Lu"></h1><p class="about">${ME.about}</p>
+  <hr class="contact-divider"><address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div></div>
   </div></section>
   <div class="split">
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
