@@ -210,8 +210,9 @@ function wireForm(){
     },20000);
   };
   askMessageHandler=event=>{
-    if(event.source!==response.contentWindow||
-      !["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin))return;
+    if(event.origin!=="null"&&
+      (!["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin)||
+      event.source!==response.contentWindow))return;
     const result=event.data;
     if(!result||result.type!=="portfolio-contact-result"||result.token!==pendingToken)return;
     clearTimeout(askTimeout);askTimeout=null;
