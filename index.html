@@ -112,20 +112,25 @@ const FILMS=[
  {id:"up-up-and-away",title:"UP, UP, AND AWAY",type:"Short film",role:"Co-Writer / Co-Director · Lead Actor",logline:"Logline to come.",youtube:"https://youtu.be/g46p9fqQz7o",video:"media/up-up-and-away.mp4",image:"media/thumbnails/up-up-and-away.png",seed:27},
  {id:"sparkle",title:"SPARKLE",type:"Short film",role:"Co-Writer · Director · Cinematographer · Editor / Colorist · Lead Actor",logline:"Logline to come.",youtube:"https://youtu.be/mA0VqRG2_9k",video:"media/sparkle.mp4",image:"media/thumbnails/sparkle.png",seed:31},
  {id:"heung-chuen",title:"香。傳",type:"Short documentary",role:"Co-Writer / Co-Director · Co-Cinematographer · Co-Editor",logline:"Logline to come.",youtube:"https://youtu.be/Tzgj3MFGCiE",video:"media/heung-chuen.mp4",image:"media/thumbnails/heung-chuen.png",seed:35}];
-/* The collage, in order. To add a photo: file name, pixel width and height, and a short description. */
+/* Add photos here with their displayed width, height, and a short description. */
 const PHOTOS=[
  ["light-passed-through",3966,5452,"光曾經過"],
  ["daydream",5651,3768,"白日夢"],
- ["_MG_0085",6000,4000,"Photography portfolio image"],
- ["_MG_9315",5740,3827,"Photography portfolio image"],
- ["_MG_4621",4000,6000,"Photography portfolio image"],
- ["_MG_8816",720,480,"Photography portfolio image"],
- ["_MG_1009",4000,6000,"Photography portfolio image"],
- ["_MG_0147",4000,6000,"Photography portfolio image"],
- ["_MG_8045",3905,5857,"Photography portfolio image"],
- ["_MG_9757",3722,5103,"Photography portfolio image"],
- ["_MG_8503",4000,6000,"Photography portfolio image"]
-].map(([f,w,h,alt])=>({src:`photos/${f}.jpg`,ratio:w/h,alt}));
+ ["MG_0085",6000,4000,"Photography portfolio image"],
+ ["MG_9315",5740,3827,"Photography portfolio image"],
+ ["MG_4621",4000,6000,"Photography portfolio image"],
+ ["MG_8816",720,480,"Photography portfolio image"],
+ ["MG_1009",4000,6000,"Photography portfolio image"],
+ ["MG_0147",4000,6000,"Photography portfolio image"],
+ ["MG_8045",3905,5857,"Photography portfolio image"],
+ ["MG_9757",3722,5103,"Photography portfolio image"],
+ ["MG_8503",4000,6000,"Photography portfolio image"]
+];
+const ADDITIONAL_PHOTOS=[
+ // ["new-landscape",4000,2667,"Description"],
+ // ["new-portrait",2667,4000,"Description"],
+];
+const PHOTO_ITEMS=[...PHOTOS,...ADDITIONAL_PHOTOS].map(([f,w,h,alt])=>({src:`photos/${f}.jpg`,ratio:w/h,alt}));
 const img=x=>`<img class="media" src="${x.src}" alt="${x.alt}" loading="lazy" decoding="async">`;
 const strip=list=>`<div class="strip">${list.map(x=>`<div class="frame">${img(x)}</div>`).join("")}</div>`;
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -156,48 +161,15 @@ function media(item){
 }
 const band=(it,href,inner)=>`<section class="tile band" data-play>${media(it)}<div class="shade"></div>${href?`<a class="hit" href="${href}" aria-label="${it.title}"></a>`:""}<div class="over">${inner}</div></section>`;
 
-function reelController(video){
-  const clips=FILMS.filter(f=>f.video);
-  let active=false,index=-1,clipEnd=0,pending=false;
-  const next=()=>{
-    if(!active||!clips.length)return;
-    index=(index+1)%clips.length;
-    const film=clips[index];
-    pending=true;
-    video.poster=film.image||"";
-    video.onloadedmetadata=()=>{
-      pending=false;
-      if(!active)return;
-      const duration=Number.isFinite(video.duration)?video.duration:4;
-      const length=Math.min(4,duration);
-      const start=Math.random()*Math.max(0,duration-length);
-      clipEnd=start+length;
-      video.currentTime=start;
-      video.play().catch(()=>{});
-    };
-    video.src=film.video;
-    video.load();
-  };
-  video.ontimeupdate=()=>{if(active&&!pending&&video.currentTime>=clipEnd)next()};
-  video.onended=()=>{if(active)next()};
-  return on=>{
-    active=on;
-    if(!on){video.pause();return}
-    if(pending)return;
-    if(video.currentSrc&&clipEnd>video.currentTime&&!video.ended){video.play().catch(()=>{});return}
-    next();
-  };
-}
-
 function home(){
-  return`<section class="tile hero" id="home"><video class="media" data-reel muted playsinline preload="none"></video><div class="shade"></div>
+  return`<section class="tile hero" id="home"><video class="media" data-reel src="media/demo-reel-temp.mp4" muted loop playsinline preload="metadata"></video><div class="shade"></div>
   <button class="pause" type="button">${still?"Play reel":"Pause reel"}</button>
   <div class="over"><div class="top"><h1>${ME.name.split(" ").join("<br>")}</h1>
   <address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="tel:+1${ME.phone.replace(/\D/g,"")}">Phone: ${ME.phone}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div>
   <p class="about">${ME.about}</p></div></section>
   <div class="split">
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
-  <a class="tile" data-play href="#photo">${strip(PHOTOS)}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
+  <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS)}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
   <form id="ask"><h2>Ask me a question</h2>
   <label for="n">Name<input id="n" name="n" required autocomplete="name"></label>
   <label for="e">Email<input id="e" name="e" type="email" required autocomplete="email"></label>
@@ -223,7 +195,7 @@ const films=()=>FILMS.map(f=>band(f,DETAIL_PAGES?"#film-"+f.id:"",`<h2>${f.title
 /* Rows fill the full width and no photo is cropped. */
 function photos(){
   const rows=[[]];let sum=0;
-  for(const x of PHOTOS){if(sum>=2.2){rows.push([]);sum=0}rows.at(-1).push(x);sum+=x.ratio}
+  for(const x of PHOTO_ITEMS){if(sum>=2.2){rows.push([]);sum=0}rows.at(-1).push(x);sum+=x.ratio}
   if(rows.length>1&&sum<1.4)rows.at(-2).push(...rows.pop());
   return`<div class="collage">${rows.map(r=>`<div class="row">${r.map(x=>`<button type="button" style="flex:${x.ratio} 1 0;aspect-ratio:${x.ratio}" aria-label="Enlarge: ${x.alt}">${img(x)}</button>`).join("")}</div>`).join("")}</div>`;
 }
@@ -268,8 +240,9 @@ function route(){
   scrollTo(0,0);paint();wireForm();
 
   const hero=app.querySelector(".hero");
-  if(hero){const b=hero.querySelector(".pause"),toggleReel=reelController(hero.querySelector("[data-reel]"));let on=!still;toggleReel(on);
-    b.onclick=()=>{on=!on;toggleReel(on);b.textContent=on?"Pause reel":"Play reel"}}
+  if(hero){const b=hero.querySelector(".pause"),v=hero.querySelector("[data-reel]");let on=!still;
+    if(on)v.play().catch(()=>{});
+    b.onclick=()=>{on=!on;if(on)v.play().catch(()=>{});else v.pause();b.textContent=on?"Pause reel":"Play reel"}}
 
   const els=app.querySelectorAll("[data-play]");
   if(matchMedia("(hover: hover)").matches){
