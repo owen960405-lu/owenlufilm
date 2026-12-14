@@ -22,11 +22,15 @@ h1,h2,h3{font-weight:700;letter-spacing:-.015em;line-height:1.1;text-wrap:balanc
 <body>
 
 <style>
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
-header .name{font-weight:700;margin-left:44px}
-nav{display:flex;gap:24px}
-nav a{color:var(--dim);padding:4px 0;border-bottom:2px solid transparent}
-nav a:hover,nav a[aria-current]{color:var(--fg);border-color:var(--fg)}
+header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:transparent;pointer-events:none}
+header .home-arrow,header .name,header nav{pointer-events:auto}
+header .name{display:block;flex:none}
+header .name img{display:block;width:clamp(92px,12vw,148px);height:auto;filter:drop-shadow(0 1px 8px rgba(0,0,0,.4))}
+nav{display:flex;justify-content:flex-end;align-items:center;gap:clamp(10px,2vw,24px);margin-left:auto}
+nav a{color:var(--fg);font-size:14px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+nav a:hover{text-decoration:underline}
+body.subpage #app{padding-top:76px}
+body.subpage #app>.page{padding-top:32px}
 .media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,.1) 65%)}
 .over{position:relative;padding:clamp(20px,4vw,48px);width:100%}
@@ -77,25 +81,24 @@ form button{align-self:flex-start;font:700 15px var(--font);background:var(--fg)
 .collage .media{object-fit:contain}
 dialog{border:0;padding:0;background:transparent;width:94vw;height:92vh;max-width:none;max-height:none;margin:auto}
 dialog .media{object-fit:contain}
-@media (max-width:600px){.row{flex-direction:column}.collage button{flex:none!important}}
+@media (max-width:600px){.row{flex-direction:column}.collage button{flex:none!important}header{gap:8px;padding-top:10px;padding-bottom:10px}header .home-arrow{width:32px;height:32px}header .home-arrow svg{width:24px;height:24px}header .name img{width:82px}nav{flex-direction:column;align-items:flex-end;gap:0}nav a{font-size:12px}}
 dialog::backdrop{background:rgba(0,0,0,.92)}
 dialog button{position:absolute;top:12px;right:12px;font:700 14px var(--font);padding:8px 14px;border:0;cursor:pointer}
-footer{display:flex;flex-wrap:wrap;gap:8px 18px;border-top:1px solid var(--line);padding:24px clamp(16px,4vw,48px);color:var(--dim);font-size:14px}
-footer a:hover{text-decoration:underline}
-.home-arrow{position:fixed;top:8px;left:16px;z-index:5;display:grid;place-items:center;width:40px;height:40px;color:var(--fg)}
+.home-arrow{display:grid;place-items:center;flex:none;width:40px;height:40px;color:var(--fg)}
 .home-arrow svg{width:28px;height:28px}
 @media (max-width:820px){.split{grid-template-columns:1fr}.split a.tile{min-height:240px}.contacts{align-items:flex-start;text-align:left}.block{grid-template-columns:1fr}}
 </style>
 
-<header><a class="name" href="#home">Owen Lu</a>
-<nav aria-label="Main"><a href="#film">Film</a><a href="#photo">Photo</a></nav></header>
+<header id="site-header" hidden>
+<a class="home-arrow" href="#home" aria-label="Back to landing page" title="Back to landing page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
+<a class="name" href="#home" aria-label="Owen Lu, home"><img src="media/owen-lu-logo-white.png" alt="Owen Lu"></a>
+<nav aria-label="Contact links"><a href="mailto:filmsbyowenlu@gmail.com">Email: filmsbyowenlu@gmail.com</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></nav>
+</header>
 
 <main id="app">
 <section class="tile hero" style="background:#2b3a4a"><div class="shade"></div><div class="over"><h1>Owen Lu</h1></div></section>
 </main>
 
-<footer><a href="mailto:filmsbyowenlu@gmail.com">Email: filmsbyowenlu@gmail.com</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></footer>
-<a class="home-arrow" href="#home" aria-label="Back to landing page" title="Back to landing page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
 <dialog id="box"><button type="button">Close</button></dialog>
 
 <script src="photos/additional.js"></script>
@@ -231,9 +234,8 @@ function route(){
   const f=DETAIL_PAGES&&FILMS.find(x=>h==="film-"+x.id);
   tiles=[];io&&io.disconnect();app.querySelectorAll(".strip").forEach(x=>clearInterval(x.timer));box.open&&box.close();
   app.innerHTML=f?film(f):h==="film"||h.startsWith("film-")?films():h==="photo"?photos():home();
-  document.querySelectorAll("nav a").forEach(n=>h.startsWith(n.hash.slice(1))?n.setAttribute("aria-current","page"):n.removeAttribute("aria-current"));
-  document.querySelector("header").hidden=h==="home";
-  document.querySelector(".home-arrow").hidden=h==="home";
+  document.getElementById("site-header").hidden=h==="home";
+  document.body.classList.toggle("subpage",h!=="home");
   scrollTo(0,0);paint();wireForm();
 
   const hero=app.querySelector(".hero");
@@ -262,7 +264,6 @@ function route(){
 }
 box.querySelector("button").onclick=()=>box.close();
 box.onclick=e=>{if(e.target===box)box.close()};
-document.querySelector("header .name").textContent=ME.name;
 addEventListener("hashchange",route);addEventListener("resize",paint);
 route();requestAnimationFrame(loop);
 </script>
