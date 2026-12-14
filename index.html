@@ -87,7 +87,7 @@ footer{border-top:1px solid var(--line);padding:24px clamp(16px,4vw,48px);color:
 <section class="tile hero" style="background:#2b3a4a"><div class="shade"></div><div class="over"><h1>Owen Lu</h1></div></section>
 </main>
 
-<footer>Prototype. The short description is a placeholder.</footer>
+<footer><a href="mailto:owen20070405@gmail.com">owen20070405@gmail.com</a> · <a href="tel:+16574998339">657 499 8339</a> · <a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram @__owen.l__</a></footer>
 <dialog id="box"><button type="button">Close</button></dialog>
 
 <script>
@@ -109,13 +109,17 @@ const FILMS=[
  {id:"heung-chuen",title:"香。傳",type:"Short documentary",role:"Co-Writer / Co-Director · Co-Cinematographer · Co-Editor",logline:"Logline to come.",youtube:"https://youtu.be/Tzgj3MFGCiE",video:"media/heung-chuen.mp4",seed:35}];
 /* The collage, in order. To add a photo: file name, pixel width and height, and a short description. */
 const PHOTOS=[
- ["puddle",2000,1125,"Red and yellow reflections in a rainy puddle"],
- ["abbey",1333,2000,"Two visitors talking in front of a carved monument"],
- ["thriller",1455,2000,"A blurred passer-by in front of a red poster"],
- ["turbine",720,480,"A figure on a walkway below a wind turbine"],
- ["big-ben",1333,2000,"A man looking across the river at Big Ben"],
- ["park",2000,1334,"A man resting on the grass beside a folding bike"],
- ["london-eye",1459,2000,"The London Eye framed by bridge girders"]
+ ["light-passed-through",3966,5452,"光曾經過"],
+ ["daydream",5651,3768,"白日夢"],
+ ["_MG_0085",6000,4000,"Photography portfolio image"],
+ ["_MG_9315",5740,3827,"Photography portfolio image"],
+ ["_MG_4621",6000,4000,"Photography portfolio image"],
+ ["_MG_8816",720,480,"Photography portfolio image"],
+ ["_MG_1009",6000,4000,"Photography portfolio image"],
+ ["_MG_0147",4000,6000,"Photography portfolio image"],
+ ["_MG_8045",3905,5857,"Photography portfolio image"],
+ ["_MG_9757",3722,5103,"Photography portfolio image"],
+ ["_MG_8503",6000,4000,"Photography portfolio image"]
 ].map(([f,w,h,alt])=>({src:`photos/${f}.jpg`,ratio:w/h,alt}));
 const img=x=>`<img class="media" src="${x.src}" alt="${x.alt}">`;
 const strip=list=>`<div class="strip">${list.map(x=>`<div class="frame">${img(x)}</div>`).join("")}</div>`;
