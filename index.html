@@ -190,7 +190,6 @@ function wireForm(){
   clearTimeout(askTimeout);askMessageHandler=null;askTimeout=null;
   const form=document.getElementById("ask");if(!form)return;
   const out=document.getElementById("ready");
-  const response=document.querySelector('iframe[name="ask-response"]');
   const submit=form.querySelector('button[type="submit"]');
   let pendingToken="";
   form.oninput=()=>{if(!pendingToken)out.hidden=true};
@@ -211,8 +210,7 @@ function wireForm(){
   };
   askMessageHandler=event=>{
     if(event.origin!=="null"&&
-      (!["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin)||
-      event.source!==response.contentWindow))return;
+      !["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin))return;
     const result=event.data;
     if(!result||result.type!=="portfolio-contact-result"||result.token!==pendingToken)return;
     clearTimeout(askTimeout);askTimeout=null;
