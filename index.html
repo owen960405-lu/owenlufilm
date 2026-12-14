@@ -23,6 +23,7 @@ h1,h2,h3{font-weight:700;letter-spacing:-.015em;line-height:1.1;text-wrap:balanc
 
 <style>
 header{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:14px;padding:12px clamp(16px,4vw,48px);background:transparent;pointer-events:none}
+header::before{content:"";position:absolute;inset:0 0 -48px;z-index:-1;background:linear-gradient(to bottom,rgba(0,0,0,.82),rgba(0,0,0,.46) 54%,transparent);pointer-events:none}
 header .home-arrow,header .name,header nav{pointer-events:auto}
 header .name{display:block;flex:none}
 header .name img{display:block;width:clamp(92px,12vw,148px);height:auto;filter:drop-shadow(0 1px 8px rgba(0,0,0,.4))}
