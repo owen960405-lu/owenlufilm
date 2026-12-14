@@ -56,8 +56,10 @@ form h2{font-size:26px}
 label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--dim)}
 input,textarea{font:16px var(--font);color:var(--fg);background:var(--bg);border:1px solid #55585e;padding:7px 10px;width:100%;resize:vertical}
 form button{align-self:flex-start;font:700 15px var(--font);background:var(--fg);color:#000;border:0;padding:9px 18px;cursor:pointer}
+form button:disabled{opacity:.6;cursor:wait}
 #ready{font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 #ready a{text-decoration:underline}
+.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .strip{position:absolute;inset:0;display:flex;transition:transform .6s ease}
 .frame{position:relative;flex:0 0 100%}
 .date{color:#d2d2d2;margin-top:8px}
@@ -140,7 +142,7 @@ const img=x=>`<img class="media" src="${x.src}" alt="${x.alt}" loading="lazy" de
 const strip=list=>`<div class="strip">${list.map(x=>`<div class="frame">${img(x)}</div>`).join("")}</div>`;
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app=document.getElementById("app"), box=document.getElementById("box");
-let tiles=[], io;
+let tiles=[], io, askMessageHandler, askTimeout;
 
 function rand(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function draw(c,seed,t){
@@ -176,19 +178,51 @@ function home(){
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
   <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS.slice(0,11))}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
   <form id="ask" action="https://script.google.com/macros/s/AKfycbxc_ZLRJyCGWDJnR6u_UZKem0uWSGPdOila3fCfuvurweRGvBIlSwmU7jClNvzifHxV/exec" method="post" target="ask-response"><h2>Ask me a question</h2>
-  <label for="n">Name<input id="n" name="name" required autocomplete="name"></label>
-  <label for="e">Email<input id="e" name="email" type="email" required autocomplete="email"></label>
-  <label for="q">Question<textarea id="q" name="question" rows="2" required></textarea></label>
+  <input type="hidden" name="requestId">
+  <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+  <label for="n">Name<input id="n" name="senderName" required autocomplete="name"></label>
+  <label for="e">Email<input id="e" name="senderEmail" type="email" required autocomplete="email"></label>
+  <label for="q">Question<textarea id="q" name="message" rows="2" required></textarea></label>
   <button type="submit">Send question</button><div id="ready" role="status" hidden></div></form><iframe name="ask-response" title="Question form response" hidden></iframe></div>`;
 }
 function wireForm(){
+  if(askMessageHandler)removeEventListener("message",askMessageHandler);
+  clearTimeout(askTimeout);askMessageHandler=null;askTimeout=null;
   const form=document.getElementById("ask");if(!form)return;
   const out=document.getElementById("ready");
   const response=document.querySelector('iframe[name="ask-response"]');
-  let submitted=false;
-  form.oninput=()=>out.hidden=true;
-  form.onsubmit=()=>{submitted=true;out.textContent="Sending your question...";out.hidden=false};
-  response.onload=()=>{if(!submitted)return;submitted=false;out.textContent=`Request sent. If you don't hear back, email me at ${ME.email}.`;form.reset()};
+  const submit=form.querySelector('button[type="submit"]');
+  let pendingToken="";
+  form.oninput=()=>{if(!pendingToken)out.hidden=true};
+  form.onsubmit=()=>{
+    pendingToken=crypto.randomUUID();
+    form.querySelector('[name="requestId"]').value=pendingToken;
+    submit.disabled=true;
+    out.textContent="Sending your question...";
+    out.hidden=false;
+    clearTimeout(askTimeout);
+    askTimeout=setTimeout(()=>{
+      if(!pendingToken)return;
+      pendingToken="";
+      askTimeout=null;
+      submit.disabled=false;
+      out.textContent=`No confirmation received. Please try again or email me at ${ME.email}.`;
+    },20000);
+  };
+  askMessageHandler=event=>{
+    if(event.source!==response.contentWindow||
+      !["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin))return;
+    const result=event.data;
+    if(!result||result.type!=="portfolio-contact-result"||result.token!==pendingToken)return;
+    clearTimeout(askTimeout);askTimeout=null;
+    pendingToken="";
+    submit.disabled=false;
+    out.textContent=String(result.message||"");
+    if(!result.ok&&out.textContent.endsWith("email:"))out.textContent+=` ${ME.email}`;
+    out.hidden=false;
+    if(result.ok)form.reset();
+  };
+  addEventListener("message",askMessageHandler);
 }
 const films=()=>FILMS.map(f=>band(f,DETAIL_PAGES?"#film-"+f.id:"",`<h2>${f.title}</h2><p class="date">${f.type}</p><p>${f.role}</p>${DETAIL_PAGES
   ?`<a class="btn" href="#film-${f.id}">See more</a>`
