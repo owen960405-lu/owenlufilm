@@ -94,14 +94,14 @@ footer a:hover{text-decoration:underline}
 <section class="tile hero" style="background:#2b3a4a"><div class="shade"></div><div class="over"><h1>Owen Lu</h1></div></section>
 </main>
 
-<footer><a href="mailto:owen20070405@gmail.com">Email: owen20070405@gmail.com</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></footer>
+<footer><a href="mailto:filmsbyowenlu@gmail.com">Email: filmsbyowenlu@gmail.com</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></footer>
 <a class="home-arrow" href="#home" aria-label="Back to landing page" title="Back to landing page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
 <dialog id="box"><button type="button">Close</button></dialog>
 
 <script src="photos/additional.js"></script>
 <script>
 /* EDIT YOUR CONTENT HERE. Add video:"clip.mp4" or image:"still.jpg" to any film or album to replace the drawn placeholder. */
-const ME={name:"Owen Lu",about:"Taiwanese filmmaker from Hsinchu City, currently based in Orange, CA. Open to collabs and commission work.",email:"owen20070405@gmail.com",instagram:"__owen.l__"};
+const ME={name:"Owen Lu",about:"Taiwanese filmmaker from Hsinchu City, currently based in Orange, CA. Open to collabs and commission work.",email:"filmsbyowenlu@gmail.com",instagram:"__owen.l__"};
 /* Top to bottom. Paste each video link into youtube:"" */
 const CHANNEL="https://www.youtube.com/@owenmakesmovie";
 /* Set to true later to bring back "See more" and a page for each film (logline, credits, script, notes). */
@@ -171,24 +171,20 @@ function home(){
   <div class="split">
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
   <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS.slice(0,11))}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
-  <form id="ask"><h2>Ask me a question</h2>
-  <label for="n">Name<input id="n" name="n" required autocomplete="name"></label>
-  <label for="e">Email<input id="e" name="e" type="email" required autocomplete="email"></label>
-  <label for="q">Question<textarea id="q" name="q" rows="2" required></textarea></label>
-  <button type="submit">Write email</button><div id="ready" role="status" hidden></div></form></div>`;
+  <form id="ask" action="https://script.google.com/macros/s/AKfycbxc_ZLRJyCGWDJnR6u_UZKem0uWSGPdOila3fCfuvurweRGvBIlSwmU7jClNvzifHxV/exec" method="post" target="ask-response"><h2>Ask me a question</h2>
+  <label for="n">Name<input id="n" name="name" required autocomplete="name"></label>
+  <label for="e">Email<input id="e" name="email" type="email" required autocomplete="email"></label>
+  <label for="q">Question<textarea id="q" name="question" rows="2" required></textarea></label>
+  <button type="submit">Send question</button><div id="ready" role="status" hidden></div></form><iframe name="ask-response" title="Question form response" hidden></iframe></div>`;
 }
 function wireForm(){
   const form=document.getElementById("ask");if(!form)return;
   const out=document.getElementById("ready");
+  const response=document.querySelector('iframe[name="ask-response"]');
+  let submitted=false;
   form.oninput=()=>out.hidden=true;
-  form.onsubmit=ev=>{ev.preventDefault();
-    const d=new FormData(form), text=`${d.get("q")}\n\nFrom: ${d.get("n")} (${d.get("e")})`;
-    const url=`mailto:${ME.email}?subject=${encodeURIComponent("Question from "+d.get("n"))}&body=${encodeURIComponent(text)}`;
-    out.innerHTML=`<span>Not sent yet.</span><a href="${url}">Open in your email app</a><button type="button">Copy message</button><span>or write to ${ME.email}</span>`;
-    out.hidden=false;
-    const c=out.querySelector("button");
-    c.onclick=()=>navigator.clipboard.writeText(text).then(()=>c.textContent="Copied").catch(()=>c.textContent="Could not copy");
-  };
+  form.onsubmit=()=>{submitted=true;out.textContent="Sending your question...";out.hidden=false};
+  response.onload=()=>{if(!submitted)return;submitted=false;out.textContent=`Request sent. If you don't hear back, email me at ${ME.email}.`;form.reset()};
 }
 const films=()=>FILMS.map(f=>band(f,DETAIL_PAGES?"#film-"+f.id:"",`<h2>${f.title}</h2><p class="date">${f.type}</p><p>${f.role}</p>${DETAIL_PAGES
   ?`<a class="btn" href="#film-${f.id}">See more</a>`
