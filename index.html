@@ -48,18 +48,10 @@ body.subpage #app>.page{padding-top:32px}
 .contact-divider{width:100%;border:0;border-top:1px solid rgba(255,255,255,.55);margin:16px 0}
 .about{font-size:clamp(17px,2vw,22px);max-width:100%;margin:14px 0 0;text-align:left}
 .pause{position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);font:13px var(--font);padding:6px 12px;cursor:pointer}
-.split{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:4px;margin-top:4px}
-.split .tile{min-height:376px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px;margin-top:4px}
+.split .tile{min-height:0}
+.split .tile:first-child{aspect-ratio:16/9}
 .split .tile h2{font-size:clamp(40px,5vw,72px)}
-form{display:flex;flex-direction:column;gap:8px;padding:20px clamp(16px,2.5vw,32px);background:#1b1c1f}
-form h2{font-size:26px}
-label{display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--dim)}
-input,textarea{font:16px var(--font);color:var(--fg);background:var(--bg);border:1px solid #55585e;padding:7px 10px;width:100%;resize:vertical}
-form button{align-self:flex-start;font:700 15px var(--font);background:var(--fg);color:#000;border:0;padding:9px 18px;cursor:pointer}
-form button:disabled{opacity:.6;cursor:wait}
-#ready{font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
-#ready a{text-decoration:underline}
-.honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .strip{position:absolute;inset:0;display:flex;transition:transform .6s ease}
 .frame{position:relative;flex:0 0 100%}
 .date{color:#d2d2d2;margin-top:8px}
@@ -89,7 +81,7 @@ dialog::backdrop{background:rgba(0,0,0,.92)}
 dialog button{position:absolute;top:12px;right:12px;font:700 14px var(--font);padding:8px 14px;border:0;cursor:pointer}
 .home-arrow{display:grid;place-items:center;flex:none;width:40px;height:40px;color:var(--fg)}
 .home-arrow svg{width:28px;height:28px}
-@media (max-width:820px){.split{grid-template-columns:1fr}.split a.tile{min-height:240px}.contacts{align-items:flex-start;text-align:left}.block{grid-template-columns:1fr}}
+@media (max-width:820px){.split{grid-template-columns:1fr}.split a.tile{min-height:0}.split a.tile:nth-child(2){min-height:clamp(240px,55vw,360px)}.contacts{align-items:flex-start;text-align:left}.block{grid-template-columns:1fr}}
 </style>
 
 <header id="site-header" hidden>
@@ -142,7 +134,7 @@ const img=x=>`<img class="media" src="${x.src}" alt="${x.alt}" loading="lazy" de
 const strip=list=>`<div class="strip">${list.map(x=>`<div class="frame">${img(x)}</div>`).join("")}</div>`;
 const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const app=document.getElementById("app"), box=document.getElementById("box");
-let tiles=[], io, askMessageHandler, askTimeout;
+let tiles=[], io;
 
 function rand(s){return()=>(s=(s*16807)%2147483647)/2147483647}
 function draw(c,seed,t){
@@ -176,52 +168,7 @@ function home(){
   </div></section>
   <div class="split">
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
-  <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS.slice(0,11))}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
-  <form id="ask" action="https://script.google.com/macros/s/AKfycbxFd8LT9J0asPYBFH6er414KugdZ7dyMIkki6cACMdBvbylsTF0SxaiDSityDYeWtwK/exec" method="post" target="ask-response"><h2>Ask me a question</h2>
-  <input type="hidden" name="requestId">
-  <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
-  <label for="n">Name<input id="n" name="senderName" required autocomplete="name"></label>
-  <label for="e">Email<input id="e" name="senderEmail" type="email" required autocomplete="email"></label>
-  <label for="q">Question<textarea id="q" name="message" rows="2" required></textarea></label>
-  <button type="submit">Send question</button><div id="ready" role="status" hidden></div></form><iframe name="ask-response" title="Question form response" hidden></iframe></div>`;
-}
-function wireForm(){
-  if(askMessageHandler)removeEventListener("message",askMessageHandler);
-  clearTimeout(askTimeout);askMessageHandler=null;askTimeout=null;
-  const form=document.getElementById("ask");if(!form)return;
-  const out=document.getElementById("ready");
-  const submit=form.querySelector('button[type="submit"]');
-  let pendingToken="";
-  form.oninput=()=>{if(!pendingToken)out.hidden=true};
-  form.onsubmit=()=>{
-    pendingToken=crypto.randomUUID();
-    form.querySelector('[name="requestId"]').value=pendingToken;
-    submit.disabled=true;
-    out.textContent="Sending your question...";
-    out.hidden=false;
-    clearTimeout(askTimeout);
-    askTimeout=setTimeout(()=>{
-      if(!pendingToken)return;
-      pendingToken="";
-      askTimeout=null;
-      submit.disabled=false;
-      out.textContent=`No confirmation received. Please try again or email me at ${ME.email}.`;
-    },20000);
-  };
-  askMessageHandler=event=>{
-    if(event.origin!=="null"&&
-      !["https://script.google.com","https://script.googleusercontent.com"].includes(event.origin))return;
-    const result=event.data;
-    if(!result||result.type!=="portfolio-contact-result"||result.token!==pendingToken)return;
-    clearTimeout(askTimeout);askTimeout=null;
-    pendingToken="";
-    submit.disabled=false;
-    out.textContent=String(result.message||"");
-    if(!result.ok&&out.textContent.endsWith("email:"))out.textContent+=` ${ME.email}`;
-    out.hidden=false;
-    if(result.ok)form.reset();
-  };
-  addEventListener("message",askMessageHandler);
+  <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS.slice(0,11))}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a></div>`;
 }
 const films=()=>FILMS.map(f=>band(f,DETAIL_PAGES?"#film-"+f.id:"",`<h2>${f.title}</h2><p class="date">${f.type}</p><p>${f.role}</p>${DETAIL_PAGES
   ?`<a class="btn" href="#film-${f.id}">See more</a>`
@@ -270,7 +217,7 @@ function route(){
   app.innerHTML=f?film(f):h==="film"||h.startsWith("film-")?films():h==="photo"?photos():home();
   document.getElementById("site-header").hidden=h==="home";
   document.body.classList.toggle("subpage",h!=="home");
-  scrollTo(0,0);paint();wireForm();
+  scrollTo(0,0);paint();
 
   const hero=app.querySelector(".hero");
   if(hero){const b=hero.querySelector(".pause"),v=hero.querySelector("[data-reel]");let on=!still;
