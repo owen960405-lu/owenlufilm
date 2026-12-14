@@ -35,11 +35,12 @@ nav a:hover,nav a[aria-current]{color:var(--fg);border-color:var(--fg)}
 .hero .shade{background:linear-gradient(0deg,rgba(0,0,0,.75),rgba(0,0,0,.05) 55%,rgba(0,0,0,.45))}
 .hero .over{display:flex;flex-direction:column;justify-content:space-between;gap:32px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:20px}
+.intro{flex:0 0 clamp(260px,38vw,560px);max-width:100%}
 .hero h1{font-size:clamp(56px,10vw,136px);font-weight:400;letter-spacing:.04em;line-height:.98;text-transform:uppercase}
-.brand-logo{display:block;width:clamp(260px,38vw,560px);height:auto;max-height:34vh;object-fit:contain;filter:drop-shadow(0 1px 8px rgba(0,0,0,.4))}
-.contacts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.brand-logo{display:block;width:100%;height:auto;object-fit:contain;filter:drop-shadow(0 1px 8px rgba(0,0,0,.4))}
+.contacts{display:flex;flex-direction:column;align-items:flex-end;gap:6px;text-align:right;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .contacts a:hover{text-decoration:underline}
-.about{font-size:clamp(17px,2vw,22px);max-width:60ch;margin:0 auto;text-align:center}
+.about{font-size:clamp(17px,2vw,22px);max-width:100%;margin:14px 0 0;text-align:left}
 .pause{position:absolute;right:16px;bottom:16px;z-index:2;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);font:13px var(--font);padding:6px 12px;cursor:pointer}
 .split{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:4px;margin-top:4px}
 .split .tile{min-height:376px}
@@ -92,14 +93,14 @@ footer a:hover{text-decoration:underline}
 <section class="tile hero" style="background:#2b3a4a"><div class="shade"></div><div class="over"><h1>Owen Lu</h1></div></section>
 </main>
 
-<footer><a href="mailto:owen20070405@gmail.com">Email: owen20070405@gmail.com</a><a href="tel:+16574998339">Phone: 6574998339</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></footer>
+<footer><a href="mailto:owen20070405@gmail.com">Email: owen20070405@gmail.com</a><a href="https://www.instagram.com/__owen.l__/" target="_blank" rel="noopener">Instagram: @__owen.l__</a><a href="https://www.youtube.com/@owenmakesmovie" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></footer>
 <a class="home-arrow" href="#home" aria-label="Back to landing page" title="Back to landing page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
 <dialog id="box"><button type="button">Close</button></dialog>
 
 <script src="photos/additional.js"></script>
 <script>
 /* EDIT YOUR CONTENT HERE. Add video:"clip.mp4" or image:"still.jpg" to any film or album to replace the drawn placeholder. */
-const ME={name:"Owen Lu",about:"Taiwanese filmmaker from Hsinchu City, currently based in Orange, CA. Open to collabs and commission work.",email:"owen20070405@gmail.com",phone:"6574998339",instagram:"__owen.l__"};
+const ME={name:"Owen Lu",about:"Taiwanese filmmaker from Hsinchu City, currently based in Orange, CA. Open to collabs and commission work.",email:"owen20070405@gmail.com",instagram:"__owen.l__"};
 /* Top to bottom. Paste each video link into youtube:"" */
 const CHANNEL="https://www.youtube.com/@owenmakesmovie";
 /* Set to true later to bring back "See more" and a page for each film (logline, credits, script, notes). */
@@ -163,9 +164,9 @@ const band=(it,href,inner)=>`<section class="tile band" data-play>${media(it)}<d
 function home(){
   return`<section class="tile hero" id="home"><video class="media" data-reel src="media/demo-reel-temp.mp4" muted loop playsinline preload="metadata"></video><div class="shade"></div>
   <button class="pause" type="button">${still?"Play reel":"Pause reel"}</button>
-  <div class="over"><div class="top"><h1><img class="brand-logo" src="media/owen-lu-logo-white.png" alt="Owen Lu"></h1>
-  <address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="tel:+1${ME.phone.replace(/\D/g,"")}">Phone: ${ME.phone}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div>
-  <p class="about">${ME.about}</p></div></section>
+  <div class="over"><div class="top"><div class="intro"><h1><img class="brand-logo" src="media/owen-lu-logo-white.png" alt="Owen Lu"></h1><p class="about">${ME.about}</p></div>
+  <address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div>
+  </div></section>
   <div class="split">
   <a class="tile" data-play href="#film">${media(FILMS[0])}<div class="shade"></div><div class="over"><h2>Film</h2></div></a>
   <a class="tile" data-play href="#photo">${strip(PHOTO_ITEMS.slice(0,11))}<div class="shade"></div><div class="over"><h2>Photo</h2></div></a>
