@@ -164,7 +164,7 @@ function media(item){
 const band=(it,href,inner)=>`<section class="tile band" data-play>${media(it)}<div class="shade"></div>${href?`<a class="hit" href="${href}" aria-label="${it.title}"></a>`:""}<div class="over">${inner}</div></section>`;
 
 function home(){
-  return`<section class="tile hero" id="home"><video class="media" data-reel src="media/demo-reel-temp.mp4" muted loop playsinline preload="metadata"></video><div class="shade"></div>
+  return`<section class="tile hero" id="home"><video class="media" data-reel src="media/HD%20demo%20reel%20for%20website.mp4" muted loop playsinline preload="metadata"></video><div class="shade"></div>
   <button class="pause" type="button">${still?"Play reel":"Pause reel"}</button>
   <div class="over"><div class="top"><div class="intro"><h1><img class="brand-logo" src="media/owen-lu-logo-white.png" alt="Owen Lu"></h1><p class="about">${ME.about}</p>
   <hr class="contact-divider"><address class="contacts" style="font-style:normal"><a href="mailto:${ME.email}">Email: ${ME.email}</a><a href="https://www.instagram.com/${ME.instagram}/" target="_blank" rel="noopener">Instagram: @${ME.instagram}</a><a href="${CHANNEL}" target="_blank" rel="noopener">YouTube: @owenmakesmovie</a></address></div></div>
